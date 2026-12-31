@@ -157,7 +157,7 @@ svg text{font-family:"Paytone One",Impact,sans-serif}
 .it{display:flex;align-items:center;gap:12px;background:var(--paper);border-radius:16px;padding:9px 12px}.it>div{flex:1;line-height:1.25;font-size:14px}.it b{display:block;font:400 19px/1.15 "Paytone One",Impact,sans-serif}
 .it>button{background:var(--yel);border-radius:12px;padding:0 12px;flex:none;min-width:84px;display:flex;justify-content:center;align-items:center;font-size:15px}.it>button:disabled{background:#d9c3a8;color:#6b4a33}.it>button.own{background:#bfe8b0}.it>button.eq{background:#4fc33b}
 .it .sw{width:46px;height:46px;border-radius:50%;border:4px solid var(--ink);flex:none}.it>svg{width:56px;height:56px;flex:none}.lst{display:grid;gap:8px}
-.pips{display:flex;gap:4px;margin-top:5px}.pips i{width:18px;height:9px;border-radius:4px;background:#d9c3a8}.pips .y{background:#4fc33b}
+.pips{display:flex;gap:4px;margin-top:5px}.pips i{width:18px;height:9px;border-radius:4px;background:#d9c3a8}.pips .y{background:#4fc33b}.ku{align-items:flex-start}.ku b{display:inline}.ku .lv{margin-left:8px;font-weight:900;white-space:nowrap}.ku .pips i{width:30px;height:11px}.ku p{margin:7px 0 0}.ku summary{min-height:36px;display:flex;align-items:center;text-decoration:underline;cursor:pointer}.ku ul{margin:0 0 6px;padding:0;list-style:none}.ku li{margin:3px 0}.ku li.y{color:#2c7a1e;font-weight:900}
 #tp{display:flex;gap:8px;background:var(--brown);padding:10px 16px 14px;justify-content:center;z-index:3}
 #pull{flex:1.7;max-width:300px;background:var(--yel);border-radius:18px;padding:8px 10px;display:flex;align-items:center;gap:8px;text-align:left;line-height:1.15;font-size:14px;touch-action:none;min-height:74px}#pull svg{flex:none}#pull.dn{background:#fff}#pull b{display:block;font:400 20px/1.1 "Paytone One",Impact,sans-serif}
 #fold{flex:1;max-width:170px;background:#7d4726;color:#fff;border-radius:18px;padding:6px 8px;font-size:14px;line-height:1.15;display:grid;place-content:center;text-align:center;gap:5px}#fold div{display:flex;justify-content:center;gap:5px}#fold i{width:22px;height:26px;border-radius:4px;background:#0003;border:2px dashed #ffffff66}#fold .c{background:#fff;border:2px solid var(--ink)}#fold .d{background:#3b1d0c;border:2px solid #e0b27a}
@@ -317,7 +317,7 @@ const L=[
  {n:'Kafe z automatu',d:'Za 15 korun a do tří minut venku.',w:17,sp:1.6,need:11,time:48,kn:2,cr:1.5,sw:2,br:1.5,dk:0,st:15},
  {n:'Průvodčí',d:'Kontrola jízdenek. Zrovna teď. Vždycky zrovna teď.',w:16,sp:1.2,need:13,time:76,kn:0,cr:0,sw:1,br:1,dk:0,st:11,boss:'con'}];
 const W=[{n:'Doma'},{n:'Kadibudka',go:'Hurá do kadibudky'},{n:'Vlak',go:'Nastupovat do vlaku'},{n:'Toitoika na festivalu',s:1},{n:'U tchyně',s:1}];
-const NEW=()=>({stars:[],atlas:{},sk:{a:0,g:0,l:0,h:0},inv:{mast:0,pap:0,lax:0},own:{},eq:{seat:0,bowl:0,fart:0},who:'B',mute:false,rid:0,kuk:0,pi:[],run:{best:0},ku:{mag:0,sh:0,tur:0}});
+const NEW=()=>({stars:[],atlas:{},sk:{a:0,g:0,l:0,h:0},inv:{mast:0,pap:0,lax:0},own:{},eq:{seat:0,bowl:0,fart:0},who:'B',mute:false,rid:0,kuk:0,pi:[],run:{best:0},ku:{mag:0,sh:0,tur:0},k2:1});
 let S=NEW(); // skutečný postup nahraje loadS() dole, až jsou známé všechny seznamy
 /* Uložení: 'oushit' = hra, 'oushit-bak' = poslední hra, která šla načíst, 'oushit-bad' = nečitelná data, 'oushit-old' = předchozí hra po spláchnutí.
    lastRaw hlídá, jestli mezitím neuložilo jiné okno: v tom případě se nepřepisuje a okno se zastaví. */
@@ -967,22 +967,28 @@ $('tok').onclick=()=>{ if(!g.tu||!g.tw)return; wake(); const q=g.tq[g.ts]; g.tw=
 $('tsk').onclick=()=>{ if(!g.sk){g.sk=1;$('tsk').textContent='Fakt? Klepni ještě jednou';return} learned();use=g.u0||{};tend();start(1) };
 
 /* ================= KANÁL: Trubky (skládačka) + Jízda (3 pruhy) ================= */
-const KU=[['mag','Silnej zvon','Přisává kukuřici o 1,5 s dýl.'],['sh','Tvrdá kůra','Začínáš s jedním štítem navíc.'],['tur','Větší průjem','Turbo trvá o vteřinu dýl.']],KC=[50,150,400,900],kmax=k=>k=='sh'?3:4;
+/* Vylepšení na jízdu: 5 levelů po 4 dílcích, S.ku = počet dílků 0–20. p = co dělá každý dílek, l = co umí jednotlivé levely */
+const KU=[
+ {k:'mag',n:'Silnej zvon',p:'Každej dílek: zvon přisává o 0,4 s dýl.',l:['Zvon dosáhne na kukuřici z větší dálky','Kukuřice pod zvonem se počítá dvakrát','Zvony padaj častějc','Začínáš jízdu se zvonem','Kukuřice pod zvonem se počítá třikrát']},
+ {k:'sh',n:'Tvrdá kůra',p:'Každej dílek: po nárazu jsi o 0,05 s dýl nezranitelnej.',l:['Začínáš s jedním štítem','Po nárazu jsi o vteřinu dýl nezranitelnej','Každej štít vydrží dva nárazy','Štíty padaj častějc','Začínáš se dvěma štíty']},
+ {k:'tur',n:'Větší průjem',p:'Každej dílek: turbo trvá o 0,1 s dýl.',l:['Turbo přitahuje kukuřici','Po turbu jsi o vteřinu dýl nezranitelnej','Turba padaj častějc','Začínáš jízdu s turbem','Kukuřice v turbu se počítá dvakrát']}],
+ KC=[50,100,200,350,550],KMAX=20,kl=k=>S.ku[k]>>2,kc=k=>KC[kl(k)];
 const korn=n=>`<span class="rol"><svg viewBox="0 0 100 100" role="img" aria-label="kukuřice"><g stroke="#2b1509" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"><path d="M50 4q22 8 22 42T50 90Q28 80 28 46T50 4z" fill="#ffe04a"/><path d="M50 12v50M33 30h34M30 48h40" stroke="#b97f00" stroke-width="4"/><path d="M50 96Q14 92 10 42q26 8 40 42 14-34 40-42-4 50-40 54z" fill="#3da62c"/></g></svg>${n}</span>`, payK=c=>{if((S.kuk||0)<c){toast(`Chybí ti ${c-(S.kuk||0)} kukuřic. Běž na jízdu!`);return 0}S.kuk-=c;return 1};
 const rider=()=>S.atlas[S.rid]||S.rid===0?S.rid:0;
 const flush=()=>{ if(!ac||S.mute)return; const n=ac.sampleRate*1.5|0,b=ac.createBuffer(1,n,ac.sampleRate),x=b.getChannelData(0);let l=0;for(let i=0;i<n;i++){const t=i/n;l+=((Math.random()*2-1)-l)*(.05+.25*Math.sin(Math.PI*Math.min(1,t*1.4)));x[i]=l*Math.sin(Math.PI*t**.5)*(1+.4*Math.sin(i/900))}const a=ac.createBufferSource(),v=ac.createGain();a.buffer=b;v.gain.value=.8;a.connect(v).connect(ac.destination);a.start() };
 const KPIC={p:'<svg viewBox="0 0 120 90"><rect width="120" height="90" rx="12" fill="#3b2c22"/><path d="M-4 24h50a18 18 0 0 1 18 18v6a18 18 0 0 0 18 18h44" fill="none" stroke="#2b1509" stroke-width="32"/><path d="M-4 24h50a18 18 0 0 1 18 18v6a18 18 0 0 0 18 18h44" fill="none" stroke="#a9b9c0" stroke-width="26"/><path d="M-4 24h50a18 18 0 0 1 18 18v6a18 18 0 0 0 18 18h44" fill="none" stroke="#5d8f7a" stroke-width="15"/><use href="#poop" x="14" y="2" width="42" height="42"/></svg>',
  r:'<svg viewBox="0 0 120 90"><rect width="120" height="90" rx="12" fill="#31473f"/><path d="M14 90V52a46 46 0 0 1 92 0v38z" fill="#5c7a6b"/><path d="M34 90V56a26 26 0 0 1 52 0v34z" fill="#1c2a25"/><path d="M52 58h16l40 32H12z" fill="#7d8f3a"/><use href="#poop" x="38" y="42" width="46" height="46"/><circle cx="26" cy="74" r="6" fill="#ffd23f" stroke="#2b1509" stroke-width="2"/><circle cx="94" cy="74" r="6" fill="#ffd23f" stroke="#2b1509" stroke-width="2"/></svg>'};
-let plv=0;
+let plv=0;const KOP={};
 function kanal(){ mode='kan'; for(const i of['menu','pipe','run','kres'])show($(i),0); show($('kan'),1); $('krol').innerHTML=korn(S.kuk||0);
   const mx=S.pi.length; plv=cl(plv,0,mx); const R=rider(),q=S.pi[plv]||0;
   $('kb').innerHTML=`<h3>Kdo pojede?</h3><div class="thumbs" id="kr">${P.map((x,i)=>S.atlas[i]||!i?`<button data-r="${i}" class="${i==R?'on':''}" aria-pressed="${i==R}">${art(i)}${x.n}</button>`:'').join('')}</div>
    <div class="kc">${KPIC.p}<div><b>Trubky</b>Otáčej trubky, postav cestu a spláchni.<div class="plv"><button data-p="-1" ${plv?'':'disabled'} aria-label="Předchozí">‹</button><span>Kanál ${plv+1}<br>${[1,2,3].map(s=>star(q>=s,17)).join('')}</span><button data-p="1" ${plv<mx?'':'disabled'} aria-label="Další">›</button></div></div><button class="big" data-go="p">Jdu na trubky</button></div>
    <div class="kc">${KPIC.r}<div><b>Jízda kanálem</b>Uhýbej, skákej, potápěj se a žer kukuřici. Co sežereš, za to si tu vylepšuješ.<br>Rekord: ${S.run.best} m</div><button class="big" data-go="r">Spustit se dolů</button></div>
-   <h3>Vylepšení na jízdu</h3>`+KU.map(([k,n,d])=>{const v=S.ku[k],M=kmax(k);return`<div class="it"><div><b>${n}</b>${d}<div class="pips">${Array.from({length:M},(_,i)=>`<i class="${i<v?'y':''}"></i>`).join('')}</div></div><button data-u="${k}" ${v<M?'':'disabled'}>${v<M?korn(KC[v]):'Max'}</button></div>`}).join(''); }
+   <h3>Vylepšení na jízdu</h3>`+KU.map(({k,n,p,l})=>{const v=S.ku[k],L=v>>2,M=v>=KMAX;return`<div class="it ku"><div><b>${n}</b><span class="lv">Level ${L} z 5</span><div class="pips">${[0,1,2,3].map(i=>`<i class="${M||i<v%4?'y':''}"></i>`).join('')}</div>${M?'<p>Všechno máš vylepšený!</p>':`<p><strong>Level ${L+1}:</strong> ${l[L]}.</p>`}<details data-d="${k}" ${KOP[k]?'open':''}><summary>Všechny levely</summary><ul>${l.map((t,i)=>`<li class="${i<L?'y':''}">${i+1}. ${t}${i<L?' (máš)':''}</li>`).join('')}</ul>${p}</details></div><button data-u="${k}" ${M?'disabled':''} aria-label="${n}, ${M?'hotovo':'koupit dílek za '+kc(k)+' kukuřic'}">${M?'Max':korn(kc(k))}</button></div>`}).join(''); }
 $('kb').onclick=e=>{ const b=e.target.closest('button');if(!b)return;wake();const D=b.dataset,x=$('kr').scrollLeft,y=$('kan').scrollTop;
   if(D.go=='p')return pipeStart(plv); if(D.go=='r')return runStart();
-  if(D.r)S.rid=+D.r; if(D.p)plv+=+D.p; if(D.u&&payK(KC[S.ku[D.u]])){S.ku[D.u]++;toast('Vylepšeno!')} save();kanal();$('kr').scrollLeft=x;$('kan').scrollTop=y };
+  if(D.r)S.rid=+D.r; if(D.p)plv+=+D.p; if(D.u&&S.ku[D.u]<KMAX&&payK(kc(D.u))){const u=KU.find(x=>x.k==D.u),n=++S.ku[D.u];if(n%4)tone('triangle',500,900,.09,.14);else{win();buzz(60);toast(`${u.n}, level ${n/4}! ${u.l[n/4-1]}.`)}} save();kanal();$('kr').scrollLeft=x;$('kan').scrollTop=y };
+$('kb').addEventListener('toggle',e=>{if(e.target.dataset.d)KOP[e.target.dataset.d]=e.target.open},true);
 $('nkan').onclick=()=>{plv=S.pi.length;kanal()};
 /* společný výsledek */
 function kres(t,d,g,ok,no,f,extra=''){ show($('kres'),1); $('kt').textContent=t;$('kd').textContent=d;$('kg').innerHTML=g;$('kx').innerHTML=extra;$('ko').textContent=ok;$('kn').textContent=no;$('ko').onclick=()=>{show($('kres'),0);f()};$('kn').onclick=()=>kanal() }
@@ -1059,7 +1065,7 @@ const ZONE=[['Domovní kanál','#5c7a6b','#4d695b','#7d8f3a','#97a84d'],['Hlavn�
 function rsize(){ const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1); cv.width=r.width*d;cv.height=r.height*d;X.setTransform(d,0,0,d,0,0);if(Q){Q.W=r.width;Q.H=r.height} }
 addEventListener('resize',()=>{if(mode=='run')rsize()});
 function runStart(){ mode='run'; for(const i of['kan','kres','rpau'])show($(i),0); show($('run'),1); for(const k in SPR)spr(k,SPR[k]); spr('p'+rider(),sv(P[rider()].a,'-4 -4 108 108'));
-  Q={r:rider(),d:0,t:0,v:13,lane:0,x:0,y:0,vy:0,duck:0,o:[],nx:34,free:0,corn:0,sh:S.ku.sh,inv:0,mag:0,tur:0,pw:rnd(120,180),bx:rnd(250,450),box:0,z:0,zt:2.2,dead:0,W:1,H:1,pz:0,px:[],last:''}; rsize(); flush(); }
+  Q={r:rider(),d:0,t:0,v:13,lane:0,x:0,y:0,vy:0,duck:0,o:[],nx:34,free:0,corn:0,sh:0,shp:kl('sh')>=3?2:1,inv:0,mag:0,tur:0,pw:rnd(120,180),bx:rnd(250,450),box:0,z:0,zt:2.2,dead:0,W:1,H:1,pz:0,px:[],last:''}; Q.sh=(kl('sh')>=5?2:kl('sh')>=1?1:0)*Q.shp; if(kl('mag')>=4)Q.mag=kmag(); if(kl('tur')>=4)Q.tur=ktur(); rsize(); flush(); }
 /* jedna řada překážek: vždycky zůstane aspoň jedna průchozí cesta */
 /* obtížnost jízdy: nejvyšší rychlost, zrychlování a o kolik se zkrátí rozestup řad */
 const VMX=32.5,VUP=.2,GAP=.37;
@@ -1069,7 +1075,7 @@ function row(z){ const v=Q.v,R=Math.random(),h=Math.min(1,Q.d/2500),r1=.3-.2*h,r
   else if(R<r3){Q.o.push({k:'log',l:0,z});arc=1;l=Q.free}
   else if(R<r4){Q.o.push({k:'mri',l:0,z});l=Q.free}
   else{[-1,0,1].forEach(x=>Q.o.push({k:x==l?'rat':tall(),l:x,z}));arc=1}
-  if(Q.d+z>Q.pw){Q.pw=Q.d+z+rnd(200,300)+120*h;Q.o.push({k:Q.d+z>Q.bx&&!Q.box&&!Q.o.some(o=>o.k=='box')?(Q.bx=Q.d+z+rnd(700,1000),'box'):['mag','sh','tur'][Math.random()*3|0],l,z:z+v*.35,y:.5})}
+  if(Q.d+z>Q.pw){Q.pw=Q.d+z+(rnd(200,300)+120*h);const bon=['mag','sh','tur',...(kl('mag')>=3?['mag']:[]),...(kl('sh')>=4?['sh']:[]),...(kl('tur')>=3?['tur']:[])];Q.o.push({k:Q.d+z>Q.bx&&!Q.box&&!Q.o.some(o=>o.k=='box')?(Q.bx=Q.d+z+rnd(700,1000),'box'):bon[Math.random()*bon.length|0],l,z:z+v*.35,y:.5})}
   else if(Math.random()<.75)for(let i=0;i<6;i++){const dz=(i-2.5)*1.9;Q.o.push({k:'kuk',l,z:z+dz,y:arc?Math.max(.4,2-dz*dz*.07):.4})}
   Q.free=l }
 /* jak vysoko musí být, aby to přeskočil; co tu není, nejde přeskočit (vez = dva sudy) */
@@ -1079,14 +1085,14 @@ function act(a){ if(!Q||Q.dead||Q.pz||Q.over)return; if(a=='l'||a=='r'){const n=
 function runT(dt){ const q=Q; if(!q)return; if(q.pz||q.over)return; if(q.dead){q.dead-=dt;rdraw();if(q.dead<=0){q.dead=0;rend()}return}
   q.t+=dt; q.v=Math.min(VMX,13+q.t*VUP); const v=q.v*(q.tur>0?1.7:1),mv=v*dt; q.d+=mv; q.x+=(q.lane-q.x)*Math.min(1,dt*14);
   if(q.y>0){q.vy-=26*dt;q.y+=q.vy*dt;if(q.y<=0){q.y=0;q.vy=0;tone('sine',420,130,.09,.15)}} q.duck=Math.max(0,q.duck-dt);
-  for(const k of['inv','mag'])q[k]=Math.max(0,q[k]-dt); if(q.tur>0&&(q.tur-=dt)<=0){q.tur=0;q.inv=1.2}
+  for(const k of['inv','mag'])q[k]=Math.max(0,q[k]-dt); if(q.tur>0&&(q.tur-=dt)<=0){q.tur=0;q.inv=kl('tur')>=2?2.2:1.2}
   q.nx-=mv; while(q.nx<95){row(q.nx+8);q.nx+=Math.max(13,q.v*(1.02-Math.min(GAP,q.t*.0045)))}
   const nz=Math.min(ZONE.length-1,q.d/500|0); if(nz!=q.z){q.z=nz;q.zt=2.2} q.zt-=dt;
   q.o=q.o.filter(o=>{ o.z-=mv; if(o.z<-5)return false; const ox=WIDE[o.k]?q.x:o.l;
-    if(GOOD[o.k]){ if(o.k=='kuk'&&q.mag>0&&o.z<16){o.l+=(q.x-o.l)*Math.min(1,dt*9);o.y+=(q.y+.4-o.y)*Math.min(1,dt*9)}
-      if(Math.abs(o.z)<1.1+mv&&Math.abs(q.x-o.l)<.55&&Math.abs(q.y+.4-o.y)<1.15){ if(o.k=='kuk'){q.corn++;tone('square',900+q.corn%8*70,1200,.045,.05)} else{ tone('square',500,1100,.2,.1);buzz(30);if(o.k=='box'){q.box++;win();buzz(60)}if(o.k=='sh')q.sh=Math.min(3,q.sh+1);if(o.k=='mag')q.mag=5+1.5*S.ku.mag;if(o.k=='tur'){q.tur=3+S.ku.tur;real(RF[2][2])} } return false } return true }
+    if(GOOD[o.k]){ if(o.k=='kuk'&&(q.mag>0&&o.z<(kl('mag')?26:16)||q.tur>0&&kl('tur')&&o.z<16)){o.l+=(q.x-o.l)*Math.min(1,dt*9);o.y+=(q.y+.4-o.y)*Math.min(1,dt*9)}
+      if(Math.abs(o.z)<1.1+mv&&Math.abs(q.x-o.l)<.55&&Math.abs(q.y+.4-o.y)<1.15){ if(o.k=='kuk'){q.corn+=(q.mag>0?kl('mag')>=5?3:kl('mag')>=2?2:1:1)*(q.tur>0&&kl('tur')>=5?2:1);tone('square',900+q.corn%8*70,1200,.045,.05)} else{ tone('square',500,1100,.2,.1);buzz(30);if(o.k=='box'){q.box++;win();buzz(60)}if(o.k=='sh')q.sh=Math.min(kshc(),q.sh+q.shp);if(o.k=='mag')q.mag=kmag();if(o.k=='tur'){q.tur=ktur();real(RF[2][2])} } return false } return true }
     if(o.z<.9&&o.z>-.9-mv&&!o.hit&&Math.abs(q.x-ox)<.6){ const bad=o.k=='mri'?!(q.duck>0&&q.y<.4):q.y<(JUMP[o.k]??9);
-      if(bad){ if(q.tur>0){o.hit=1;real(RF[0][2]);splat(o);return false} if(q.inv>0)return true; if(q.sh>0){q.sh--;q.inv=1.4;o.hit=1;shakeR();ouch();buzz(90);return !!WIDE[o.k]} q.last=o.k;q.dead=.9;q.inv=0;shakeR();plop();real(RF[9][2]);buzz([80,40,200]);return true } } return true });
+      if(bad){ if(q.tur>0){o.hit=1;real(RF[0][2]);splat(o);return false} if(q.inv>0)return true; if(q.sh>0){q.sh--;q.inv=1.4+.05*S.ku.sh+(kl('sh')>=2?1:0);o.hit=1;shakeR();ouch();buzz(90);return !!WIDE[o.k]} q.last=o.k;q.dead=.9;q.inv=0;shakeR();plop();real(RF[9][2]);buzz([80,40,200]);return true } } return true });
   rdraw(); }
 const splat=o=>{for(let i=0;i<9;i++)Q.px.push({x:Q.W/2+(o.l+rnd(-.4,.4))*Q.W*.27,y:Q.H*.7,vx:rnd(-260,260),vy:rnd(-420,-120),l:.7})};
 const shakeR=()=>{Q.sk=.35};
@@ -1115,6 +1121,7 @@ function rdraw(){ const q=Q,{W,H}=q,gy=H*.8,hy=H*.3,F=7,cx=W/2,sc=z=>F/(F+z),Yg=
   if(q.zt>0)tx(zc[0],H*.2,30,'#ffd23f'); else if(q.t<9&&!S.run.best)tx(q.t<4.5?'Tahej prstem do stran':'Nahoru skok, dolů potopit',H*.2,24);
   const pw=[q.tur>0&&'Průjem '+Math.ceil(q.tur)+' s',q.mag>0&&'Zvon '+Math.ceil(q.mag)+' s'].filter(Boolean).join('  '); if(pw)tx(pw,H*.94,22,'#ffd23f');
   $('rm').textContent=Math.floor(q.d)+' m';$('rk').textContent=q.corn+' kukuřic';$('rsh').textContent=q.sh?'Štít '+q.sh+'×':''; }
+const kmag=()=>5+.4*S.ku.mag,ktur=()=>3+.1*S.ku.tur,kshc=()=>Q.shp>1?4:3;
 function rend(){ Q.over=1; const q=Q,m=Math.floor(q.d),ro=q.corn,xp=Math.min(80,Math.floor(m/15)),rec=m>S.run.best; if(rec)S.run.best=m; S.st.m+=m;if(q.last=='kac')S.st.duck++;achk(); S.kuk=(S.kuk||0)+ro;const u=addXp(xp);save(); const ex=lvUp(u)+(q.box?`<p class="pkx">Do atlasu: ${give('b')}</p>`:'')+(m>=1000?grant(28):'');
   kres(rec?'Novej rekord!':'Rozplácnutej!',{vez:'Dva sudy na sobě nepřeskočíš. Uhni!',sud:'Napálil jsi to do sudu. Příště skoč.',kac:'Zabila tě gumová kačenka. Šla přeskočit, gratuluju.',tuk:'Uvízl jsi v tukovým špalku. Příště skoč.',rat:'Krysa měla hlad. Příště skoč.',log:'Klacek! Příště skoč.',mri:'Mříž! Příště se potop.'}[q.last],`<b>${m} m</b><span>+${xp} XP</span>${ro?korn('+'+ro):''}`,'Ještě jednou','Zpět na minihry',()=>runStart(),(rec?'':`<p>Rekord máš ${S.run.best} m.</p>`)+ex) }
 let sw0=null; const rn=$('run');
@@ -1132,10 +1139,10 @@ const isO=x=>x&&typeof x=='object'&&!Array.isArray(x), num=(v,d=0,a=0,b=1e9)=>Nu
 function clean(o){ if(!isO(o))return null; const N=NEW(),R={},ix=(k,i)=>{const a=isO(o.ord)&&Array.isArray(o.ord[k])?o.ord[k]:null;if(a&&typeof a[i]=='string'){const j=ORD[k].indexOf(a[i]);if(j>=0)return j}return i<LST[k].length?i:-1};
   R.stars=[];(Array.isArray(o.stars)?o.stars:[]).forEach((v,i)=>{const j=ix('stars',i);if(j>=0)R.stars[j]=num(v,0,0,3)}); for(let i=0;i<R.stars.length;i++)R.stars[i]??=0;
   R.atlas={};if(isO(o.atlas))for(const k in o.atlas){const j=ix('atlas',+k),v=num(o.atlas[k],0);if(j>=0&&v)R.atlas[j]=v}
-  for(const [k,b] of[['sk',5],['inv',1e6],['ku',4]]){R[k]={};for(const i in N[k])R[k][i]=num(isO(o[k])?o[k][i]:0,0,0,b)}
+  for(const [k,b] of[['sk',5],['inv',1e6],['ku',20]]){R[k]={};for(const i in N[k])R[k][i]=num(isO(o[k])?o[k][i]:0,0,0,b)}
   R.own={};if(isO(o.own))for(const k in o.own){const m=/^(acc|shirt|legs|shoes|neck|seat|bowl|fart)(\d+)$/.exec(k);if(m&&o.own[k]){const j=ix(m[1],+m[2]);if(j>=0)R.own[m[1]+j]=1}}
   R.eq={};for(const k of['seat','bowl','fart']){const j=ix(k,num(isO(o.eq)?o.eq[k]:0,0,0,999));R.eq[k]=j<0?0:j}
-  R.who=o.who=='G'?'G':'B';R.mute=!!o.mute;R.rid=Math.max(0,ix('atlas',num(o.rid,0,0,999)));R.pi=(Array.isArray(o.pi)?o.pi:[]).slice(0,99999).map(v=>num(v,1,1,3));R.run={best:num(isO(o.run)?o.run.best:0)};R.kuk=num(o.kuk);
+  R.who=o.who=='G'?'G':'B';R.mute=!!o.mute;R.rid=Math.max(0,ix('atlas',num(o.rid,0,0,999)));R.pi=(Array.isArray(o.pi)?o.pi:[]).slice(0,99999).map(v=>num(v,1,1,3));R.run={best:num(isO(o.run)?o.run.best:0)};R.kuk=num(o.kuk);R.k2=1; if(!o.k2){const c=[0,50,200,600,1500];let b=0;for(const i in R.ku){b+=c[Math.min(4,R.ku[i])];R.ku[i]=0}if(b){R.kuk+=b;R.kret=b}}else if(o.kret)R.kret=num(o.kret);
   if(Number.isFinite(o.xp))R.xp=num(o.xp); R.rolls=num(o.rolls);
   if(typeof o.nick=='string'&&o.nick.trim())R.nick=o.nick.trim().slice(0,14); if(typeof o.draft=='string')R.draft=o.draft.slice(0,14);
   if(isO(o.look)){const D=def(R.who),M={w:5,hair:HAIR.length,hc:HC.length,beard:BEARD.length,skin:SC.length},T={shirt:'shirt',hat:'acc',eyes:'acc',neck:'neck',legs:'legs',shoes:'shoes'};R.look={};for(const k in M){const v=num(o.look[k],D[k]);R.look[k]=v<M[k]?v:D[k]}for(const k in T){const j=ix(T[k],num(o.look[k],0,0,999));R.look[k]=j<0?0:j} if(Number.isFinite(o.look.acc))R.look.acc=num(o.look.acc,0,0,ACC.length-1)}
@@ -1162,6 +1169,7 @@ $('bkin').oninput=async()=>{ const v=$('bkin').value;bkS=null;show($('bkgo'),0);
 $('bkgo').onclick=()=>{ if(!bkS)return; if(S.nick)stash(JSON.stringify(S));unlink(); S={...NEW(),...bkS};boot();save();LS('oushit-bak',lastRaw);mut();warmF();show($('bk'),0);show($('new'),0);menu();toast('Hra ze zálohy je zpátky') };
 $('bkx').onclick=()=>show($('bk'),0);
 function boot(){
+if(S.kret){const b=S.kret;delete S.kret;save();setTimeout(()=>toast(`Vylepšení jízdy jsou nový. Vrátil jsem ti ${b} kukuřic!`),2600)}
 if(!S.st){S.st={r:S.stars.filter(x=>x>0).length,ns:0,nsb:0,hem:0,pap:0,was:0,kn:0,m:S.run.best,duck:0,fing:0};S.ach={};S.asn={};save()}
 if(!S.pk){S.pk={b:1,g:[7,15,23].filter(i=>S.stars[i]>0).length};save()}
 if(!S.les){S.les=S.tut==2?{base:1}:{};delete S.tut}
@@ -1176,7 +1184,8 @@ const bmsg=loadS();mut();
 menu(); if(bmsg)toast(bmsg);else if(S.cmpn){toast(`Dlužil jsem ti balíčky za levely: ${S.cmpn}×`);delete S.cmpn;save()} requestAnimationFrame(loop);
 warmF();
 /* ---- VERZE A NOVINKY ---- při každé nahrané verzi zvednout VER a přidat záznam na začátek NOVE */
-const VER='1.2', NOVE=[
+const VER='1.3', NOVE=[
+ {v:'1.3',d:'31. 12. 2026',a:['Vylepšení na jízdu mají 5 levelů po 4 dílcích a každej level umí něco novýho'],c:['Kukuřici za starý vylepšení jízdy ti hra vrátí']},
  {v:'1.2',d:'31. 12. 2026',a:['V trubkách ti hra po dvou nepovedených pokusech ukáže cestu','V jízdě jsou dál v kanálu dva sudy na sobě, těm musíš uhnout'],c:['Kanál se jmenuje Minihry a má vlastní měnu: za kukuřici si vylepšuješ jízdu, role jsou jen pro hlavní hru','Jízda kanálem je těžší: rychleji se rozjede a dál je v ní míň volnýho místa','V jízdě přeskočíš sudy, kačenky, tuk i krysy','Kříž v trubkách je líp vidět a hra píše, že se jím jede jen rovně','Rezavá trubka má místo křížku zámek: neotočíš ji, ale projedeš','Dva účty na jednom telefonu si už nepřepíšou hru']},
  {v:'1.1',d:'31. 12. 2026',c:['Postavu a přezdívku si vytvoříš jednou na začátku a pak už je napevno. Hadry měníš dál v šatníku','Místo Upravit je v menu Nastavení: přihlášení, záloha a začátek od nuly']},
  {v:'1.0',d:'31. 12. 2026',
@@ -1196,7 +1205,7 @@ if(WEB){
 const FB={apiKey:'AIzaSyCGnFtCaIq5mieuFRVn59XPD3D_idySJy0',authDomain:'oushit-34ebb.firebaseapp.com',projectId:'oushit-34ebb',storageBucket:'oushit-34ebb.firebasestorage.app',messagingSenderId:'26999115706',appId:'1:26999115706:web:93b7e9c8b20feb4e5a9783'}, CDN='https://www.gstatic.com/firebasejs/13.5.1/firebase-';
 let fa,fs,auth,db,prov,user=null,ptm=0,busy=false,need=false,wait=false,loading=false,ready=false;
 const gcl=()=>{try{const c=JSON.parse(LS('oushit-cl'));return isO(c)?c:{}}catch{return{}}}, scl=c=>LS('oushit-cl',c?JSON.stringify(c):null);
-const keyOf=o=>{const{day,mute,ord,cmpn,draft,nw,ag,...x}=o;return csum(JSON.stringify(x,(k,v)=>isO(v)?Object.fromEntries(Object.entries(v).sort((a,b)=>a[0]<b[0]?-1:1)):v))};
+const keyOf=o=>{const{day,mute,ord,cmpn,draft,nw,ag,kret,...x}=o;return csum(JSON.stringify(x,(k,v)=>isO(v)?Object.fromEntries(Object.entries(v).sort((a,b)=>a[0]<b[0]?-1:1)):v))};
 const norm=o=>keyOf(clean(JSON.parse(JSON.stringify({...o,ord:ORD})))), dirty=()=>!!S.nick&&gcl().key!==norm(S);
 const ref=()=>fs.doc(db,'oushit',user.uid), calm=()=>mode=='menu'&&!stale&&$('pack').hasAttribute('hidden')&&$('bk').hasAttribute('hidden');
 const why=e=>{const c=String(e&&e.code||'');return c.includes('unauthorized-domain')?'Tahle adresa není ve Firebase povolená.':c.includes('operation-not-allowed')?'Přihlášení Googlem není ve Firebase zapnutý.':c.includes('popup-blocked')?'Prohlížeč zablokoval okno. Povol ho a zkus to znovu.':c.includes('permission-denied')?'Server uložení nepovolil. Ve Firebase chybí pravidla pro tuhle hru.':/popup-closed|cancelled/.test(c)?'':'Nepovedlo se to. Zkontroluj internet.'};
